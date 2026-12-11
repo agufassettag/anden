@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103e36">
+  <meta name="description" content="Pronóstico diario y evaluación histórica de la demanda de bicicletas de Capital Bikeshare en Washington, D. C.">
+  <title>Andén · Demanda de bicicletas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a href="#pronostico" class="skip">Ir al pronóstico</a>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="#inicio" aria-label="Andén, inicio"><span class="mark" aria-hidden="true"></span>Andén</a>
+      <nav aria-label="Secciones">
+        <a href="#pronostico">Pronóstico</a><a href="#evaluacion">Evaluación</a><a href="#metodo">Método</a>
+      </nav>
+    </div>
+  </header>
+  <main id="inicio">
+    <section class="masthead">
+      <div class="wrap mast-grid">
+        <div>
+          <p class="location"><span aria-hidden="true"></span> Capital Bikeshare · Washington, D. C.</p>
+          <h1>Demanda de bicicletas</h1>
+          <p class="intro">Consultá cuántos viajes se esperan al día siguiente y ajustá la capacidad planificada.</p>
+        </div>
+        <div class="cutoff-panel">
+          <label for="cutoff">Datos disponibles hasta</label>
+          <div class="stepper">
+            <button type="button" id="previous-cutoff" aria-label="Corte anterior" disabled>‹</button>
+            <input type="date" id="cutoff" aria-describedby="date-range" required disabled>
+            <button type="button" id="next-cutoff" aria-label="Corte siguiente" disabled>›</button>
+          </div>
+          <p id="date-range">Consultando el histórico…</p>
+          <button id="example" class="example" type="button" hidden>Explorar el 29 de octubre</button>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <noscript><p class="notice">Activá JavaScript para consultar el pronóstico y probar escenarios de capacidad.</p></noscript>
+      <div id="error-panel" class="notice" hidden><span role="alert" id="error-text"></span><button id="retry" type="button">Reintentar</button></div>
+      <p class="sr" id="status" role="status" aria-live="polite"></p>
+      <section id="pronostico" aria-labelledby="forecast-title" aria-busy="true">
+        <div class="section-heading">
+          <h2 id="forecast-title">Pronóstico diario</h2><p id="target-date">Cargando pronóstico…</p>
+        </div>
+        <div class="metrics">
+          <div class="metric feature">
+            <h3>Demanda estimada</h3><p class="value"><span id="point">—</span></p><p>viajes en todo el sistema</p>
+          </div>
+          <div class="metric">
+            <h3>Intervalo de predicción</h3><p class="value interval"><span id="lower">—</span><span class="interval-dash" aria-label="a">–</span><span id="upper">—</span></p><p id="interval-note">Cobertura nominal</p>
+          </div>
+          <div class="metric">
+            <h3>Referencia semanal</h3><p class="value" id="baseline">—</p><p>viajes del mismo día de la semana anterior</p>
+          </div>
+        </div>
+        <div class="workbench">
+          <article class="panel series">
+            <div class="panel-heading">
+              <h3>Historial de viajes</h3>
+              <p>Viajes observados hasta el corte y pronóstico del día siguiente.</p>
+            </div>
+            <div class="legend" aria-hidden="true"><span class="observed-key">Observado</span><span class="forecast-key">Pronóstico e intervalo</span></div>
+            <div id="chart" class="chart"></div>
+            <details class="table-details">
+              <summary>Ver datos del gráfico</summary>
+              <div class="table-wrap"><table><caption class="sr">Historial diario y pronóstico, en viajes</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Serie</th><th scope="col" class="numeric">Viajes</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+            </details>
+          </article>
+          <article class="panel scenario">
+            <div class="panel-heading"><h3>Plan de capacidad</h3><p>¿Cuántos viajes podría atender el servicio ese día?</p></div>
+            <form id="capacity-form">
+              <label for="capacity">Capacidad planificada</label>
+              <div class="unit-input"><input type="number" id="capacity" required min="0" max="100000" step="1" disabled><span>viajes/día</span></div>
+              <button class="primary" type="submit" id="calculate" disabled>Calcular escenario <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="result" id="capacity-result" role="status"><p>Esperando el pronóstico…</p></div>
+          </article>
+        </div>
+      </section>
+      <section id="evaluacion" class="analysis" aria-labelledby="evaluation-title">
+        <div class="section-heading"><h2 id="evaluation-title">Evaluación histórica</h2><p id="test-period"></p></div>
+        <p class="lede">Cada día del período de prueba se predijo usando únicamente la información disponible al cierre del día anterior.</p>
+        <div class="scorecards">
+          <div><h3>Error medio absoluto</h3><p class="score" id="mae">—</p><p id="mae-ref">En viajes por día.</p></div>
+          <div><h3>Error relativo (WAPE)</h3><p class="score" id="wape">—</p><p id="wape-ref">Error absoluto total sobre demanda total.</p></div>
+          <div><h3>Cobertura observada</h3><p class="score" id="coverage">—</p><p id="coverage-note">Días dentro del intervalo.</p></div>
+        </div>
+        <details class="table-details monthly">
+          <summary>Comparar resultados por mes</summary>
+          <div class="table-wrap"><table><caption class="sr">Comparación mensual con la referencia semanal</caption><thead><tr><th scope="col">Mes</th><th scope="col" class="numeric">Días</th><th scope="col" class="numeric">MAE modelo</th><th scope="col" class="numeric">MAE referencia</th><th scope="col" class="numeric">Cobertura</th></tr></thead><tbody id="monthly-rows"></tbody></table></div>
+        </details>
+      </section>
+      <section id="metodo" class="method" aria-labelledby="method-title">
+        <div class="section-heading"><h2 id="method-title">Cómo leer el modelo</h2></div>
+        <div class="method-grid">
+          <div><h3>Datos y alcance</h3><p>La serie cuenta viajes diarios en toda la red de Capital Bikeshare en 2011 y 2012. La capacidad se expresa en viajes atendibles por día. Una bicicleta puede realizar varios viajes.</p><p><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">Fuente y licencia en UCI <span aria-hidden="true">↗</span></a></p></div>
+          <div><h3>Señales disponibles al corte</h3><p id="model-info">El modelo combina calendario y demanda histórica para estimar el total del día siguiente.</p><p id="training-note"></p></div>
+          <div><h3>Incertidumbre</h3><p>El intervalo usa errores de pronósticos anteriores. La cobertura observada indica con qué frecuencia contuvo el valor real durante la prueba. Un evento excepcional puede producir una demanda fuera del rango.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap footer-inner"><a href="/README.md">Documentación técnica</a><a href="#inicio">Volver arriba ↑</a></div></footer>
+</body>
+</html>

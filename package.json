@@ -1,0 +1,15 @@
+{
+  "name": "anden-browser-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas de pronóstico y capacidad en el navegador de Andén",
+  "scripts": {
+    "test": "node --test tests/anden.e2e.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
